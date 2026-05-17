@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous DevOps Orchestrator Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-fontawesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Background Decorative Orbs -->
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="dashboard-container">
+        <!-- 1. HEADER SECTION -->
+        <header class="main-header">
+            <div class="logo-group">
+                <i class="fa-solid fa-rocket-launch logo-icon"></i>
+                <div>
+                    <h1>🌌 DevOps Orchestrator</h1>
+                    <p class="subtitle">Autonomous Multi-Microservice CI/CD & Self-Healing Pipeline</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-secondary" onclick="openVaultModal()"><i class="fa-solid fa-key-skeleton"></i> Secrets Vault</button>
+                <div class="status-badge" id="global-status">
+                    <span class="status-dot green"></span>
+                    <span class="status-text">Connected</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- 2. PROJECT PATH SCANNER -->
+        <section class="section card glass scanner-card">
+            <div class="scanner-header">
+                <h2><i class="fa-solid fa-folder-magnifying-glass"></i> 1. Workspace Target Directory</h2>
+                <span class="badge blue">Local Machine Target</span>
+            </div>
+            <div class="input-group" style="position: relative; flex: 1;">
+                <input type="text" id="project-path" style="width: 100%;" placeholder="Enter absolute workspace target directory (e.g. C:\Users\pritam\Desktop\localdevops\micro_app)" value="micro_app" autocomplete="off" oninput="showDirSuggestions(this.value)">
+                <div id="dir-suggestions" class="dir-suggestions-box hidden"></div>
+                <button class="btn btn-primary" id="btn-scan" onclick="triggerScan()"><i class="fa-solid fa-magnifying-glass"></i> Scan Target Directory</button>
+            </div>
+            <div id="services-list" class="services-container hidden">
+                <!-- Dynamically populated card elements -->
+            </div>
+        </section>
+
+        <!-- 3. INTERACTIVE PIPELINE WORKFLOW NODES -->
+        <section class="section card glass pipeline-card">
+            <h2><i class="fa-solid fa-diagram-project"></i> 2. Pipeline Layers</h2>
+            
+            <div class="pipeline-workflow">
+                <!-- Node 1: Scan -->
+                <div class="workflow-node active" id="node-scan">
+                    <div class="node-icon"><i class="fa-solid fa-radar"></i></div>
+                    <div class="node-info">
+                        <h3>Scan</h3>
+                        <p>Analyze Tech Stack</p>
+                    </div>
+                </div>
+
+                <div class="workflow-connector" id="conn-1"></div>
+
+                <!-- Node 2: Dockerize -->
+                <div class="workflow-node disabled" id="node-dockerize" onclick="triggerDockerize()">
+                    <div class="node-icon"><i class="fa-brands fa-docker"></i></div>
+                    <div class="node-info">
+                        <h3>Dockerize</h3>
+                        <p>Compile Containers</p>
+                    </div>
+                </div>
+
+                <div class="workflow-connector" id="conn-2"></div>
+
+                <!-- Node 3: K8s -->
+                <div class="workflow-node disabled" id="node-k8s" onclick="triggerK8s()">
+                    <div class="node-icon"><i class="fa-solid fa-cubes"></i></div>
+                    <div class="node-info">
+                        <h3>Kubernetes</h3>
+                        <p>Generate YAMLs</p>
+                    </div>
+                </div>
+
+                <div class="workflow-connector" id="conn-3"></div>
+
+                <!-- Node 4: Helm -->
+                <div class="workflow-node disabled" id="node-helm" onclick="triggerHelm()">
+                    <div class="node-icon"><i class="fa-solid fa-box-open"></i></div>
+                    <div class="node-info">
+                        <h3>Helm Charts</h3>
+                        <p>Production Package</p>
+                    </div>
+                </div>
+
+                <div class="workflow-connector" id="conn-4"></div>
+
+                <!-- Node 5: Observability -->
+                <div class="workflow-node disabled" id="node-obs" onclick="triggerObservability()">
+                    <div class="node-icon"><i class="fa-solid fa-chart-line"></i></div>
+                    <div class="node-info">
+                        <h3>Observability</h3>
+                        <p>Probes & Dashboards</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Execution Panel -->
+            <div class="execution-actions hidden" id="execution-panel">
+                <div class="deploy-mode-selector">
+                    <span style="font-weight: 500; font-size: 0.9rem; color: #94a3b8; margin-right: 10px;">Deployment Strategy:</span>
+                    <button class="btn btn-secondary active" id="btn-mode-k8s" onclick="setDeployMode('k8s')"><i class="fa-solid fa-cubes"></i> Kubectl Manifest</button>
+                    <button class="btn btn-secondary" id="btn-mode-helm" onclick="setDeployMode('helm')"><i class="fa-solid fa-box-open"></i> Helm Chart</button>
+                </div>
+                
+                <button class="btn btn-emerald" id="btn-deploy" onclick="triggerDeploy()"><i class="fa-solid fa-cloud-arrow-up"></i> Deploy Stack</button>
+                <button class="btn btn-cyan" id="btn-validate" onclick="triggerValidate()"><i class="fa-solid fa-heart-pulse"></i> Validate Health Status</button>
+                
+                <div class="observability-links hidden" id="observability-links" style="display: inline-flex; align-items: center; margin-left: 20px;">
+                    <span style="font-weight: 500; font-size: 0.9rem; color: #a5f3fc; margin-right: 10px;">Monitor Stack:</span>
+                    <a href="http://localhost:3000" target="_blank" class="btn btn-cyan" style="margin-right: 10px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); border: none;"><i class="fa-solid fa-chart-line"></i> Open Grafana</a>
+                    <a href="http://localhost:9090" target="_blank" class="btn btn-cyan" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); border: none;"><i class="fa-solid fa-chart-simple"></i> Open Prometheus</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. REAL-TIME LOGS & AI SELF-HEALING DIALOG -->
+        <div class="split-row">
+            <!-- Left: Terminal Console Logs -->
+            <div class="card glass console-card">
+                <div class="console-header">
+                    <h3><i class="fa-solid fa-terminal"></i> Terminal Logs Console</h3>
+                    <button class="btn btn-icon-only" onclick="clearConsole()"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+                <div class="console-body" id="console-logs">
+                    <div class="log-line system">$ system initialization complete. Waiting for target scan...</div>
+                </div>
+            </div>
+
+            <!-- Right: AI Self-Healing Control Panel -->
+            <div class="card glass healing-card" id="healing-panel">
+                <div class="healing-header">
+                    <h3><i class="fa-solid fa-brain-circuit"></i> AI Self-Healing Hub</h3>
+                    <span class="badge red hidden" id="healing-alert-badge">Error Captured</span>
+                </div>
+                
+                <div class="healing-idle" id="healing-idle-view">
+                    <i class="fa-solid fa-shield-halved idle-icon"></i>
+                    <p>DevOps AI Self-Healing loop is actively monitoring deployments. Run Validation to verify cluster health status.</p>
+                </div>
+
+                <div class="healing-active hidden" id="healing-active-view">
+                    <div class="diagnostic-info">
+                        <h4><i class="fa-solid fa-triangle-exclamation"></i> Identified Error:</h4>
+                        <div class="error-box" id="healing-error">
+                            No module named 'server.js' inside the pod container workspace.
+                        </div>
+                    </div>
+
+                    <div class="research-info">
+                        <h4><i class="fa-solid fa-magnifying-glass-nodes"></i> MCP Browser Search Context:</h4>
+                        <div class="research-box" id="healing-research">
+                            Analyzing stackoverflow solutions...
+                        </div>
+                    </div>
+
+                    <div class="proposal-info">
+                        <h4><i class="fa-solid fa-code-pull-request"></i> Proposed Self-Healing Command:</h4>
+                        <div class="proposal-box" id="healing-proposal">
+                            kubectl delete deployment --all && python cicd_main.py
+                        </div>
+                    </div>
+
+                    <div class="healing-actions">
+                        <button class="btn btn-emerald w-full" onclick="approveHealing()"><i class="fa-solid fa-check"></i> Approve & Execute AI Fix</button>
+                        <button class="btn btn-danger w-full" onclick="resetHealing()"><i class="fa-solid fa-xmark"></i> Ignore & Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. SECRETS VAULT DIALOG / MODAL -->
+    <div class="modal-overlay hidden" id="vault-modal">
+        <div class="modal card glass">
+            <div class="modal-header">
+                <h2><i class="fa-solid fa-vault"></i> 🔐 Secure Secrets Vault</h2>
+                <button class="btn btn-icon-only" onclick="closeVaultModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <p>Register environment credentials, private database passwords, or auth keys. The pipeline will automatically format these into Kubernetes Secrets.</p>
+                
+                <div id="vault-keys-container">
+                    <!-- Secret input pairs -->
+                </div>
+
+                <button class="btn btn-secondary w-full" onclick="addVaultKey()"><i class="fa-solid fa-plus"></i> Add Key-Value Secret Pair</button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeVaultModal()">Cancel</button>
+                <button class="btn btn-emerald" onclick="saveVaultSecrets()">Save Vault Config</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Virtual Environment
+venv/
+.venv/
+ENV/
+env/
+
+# Python Caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local Secret/Config Vault Storage
+vault_secrets.json
+.env
+
+# IDEs
+.vscode/
+.idea/
+
+# Microservice Dynamic Outputs (Compiled during pipeline run)
+micro_app/
+sample_app/
+*.log
